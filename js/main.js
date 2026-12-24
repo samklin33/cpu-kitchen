@@ -32,13 +32,15 @@
 
   // ---------- 分頁（桌號牌） ----------
   function tabs() {
-    const t = $('#tabs'); t.replaceChildren();
-    L.levels.forEach((l) => {
+    const t = $('#tabs'), night = g.lv === 'stall'; t.replaceChildren(); document.body.classList.toggle('night', night); $('#cv').hidden = night; $('#cv2').hidden = !night;
+    $('h1').replaceChildren(h('span', {}, night ? '一人' : 'CPU'), night ? '宵夜攤' : '熱炒店');
+    (night ? window.StallSim.LEVELS : L.levels).forEach((l) => {
       const st = saved[l.id] || 0;
-      t.append(h('button', { type: 'button', class: 'plate', 'aria-current': g.lv === l.id ? 'page' : false, 'aria-label': `第 ${l.id} 關 ${l.title}${st ? `，${st} 個讚` : ''}`, on: () => openLevel(l.id) },
-        h('b', {}, l.id), h('i', { 'aria-hidden': 'true' }, '●'.repeat(st) + '○'.repeat(3 - st))));
+      t.append(h('button', { type: 'button', class: 'plate', 'aria-current': (night ? stall.g.l === l : g.lv === l.id) ? 'page' : false, 'aria-label': `第 ${night ? l.id - 6 : l.id} 關 ${l.title}${st ? `，${st} 個讚` : ''}`, on: () => (night ? openStall(l.id) : openLevel(l.id)) },
+        h('b', {}, night ? l.id - 6 : l.id), h('i', { 'aria-hidden': 'true' }, '●'.repeat(st) + '○'.repeat(3 - st))));
     });
-    t.append(h('button', { type: 'button', class: 'plate free', 'aria-current': g.lv === 9 ? 'page' : false, on: openFree }, h('b', {}, '自由廚房')));
+    t.append(h('button', { type: 'button', class: 'plate free moon', on: () => (night ? home() : openStall((window.StallSim.LEVELS.find((l) => !saved[l.id]) || { id: 7 }).id)) }, h('b', {}, night ? '回熱炒店' : '宵夜攤')));
+    if (!night) t.append(h('button', { type: 'button', class: 'plate free', 'aria-current': g.lv === 9 ? 'page' : false, on: openFree }, h('b', {}, '自由廚房')));
   }
 
   function show(...kids) {
@@ -217,7 +219,7 @@
       p(msg || '', 'big'), extra && p(extra), where(r),
       st > 0 && h('aside', { class: 'card' }, h('h3', {}, '其實這就是…'), h('strong', {}, l.term), p(l.card), p(l.bridge, 'tiny')),
       h('div', { class: 'foot' }, btn(st ? (st < 3 ? '換個改法再拚' : '試試別的改法') : '再改一次', () => { g.phase = 'shop'; if (l.ui === 'predict') g.guesses = g.picks.includes('self') ? [] : g.guesses; render(); }, st ? 'ghost' : 'go'),
-        st > 0 && btn(last ? '去自由廚房' : '下一桌', () => (last ? openFree() : openLevel(g.lv + 1)))));
+        st > 0 && btn(last ? '去宵夜攤' : '下一桌', () => (last ? openStall(7) : openLevel(g.lv + 1)))), last && st > 0 && btn('去自由廚房', openFree, 'ghost'));
   }
 
   // ---------- 自由廚房 ----------
@@ -274,18 +276,22 @@
     say.textContent = '歡迎光臨，內用裡面坐！';
     const next = L.levels.find((l) => !saved[l.id]);
     show(head('本店', '廚房快要炸了'), p('單子一直來，客人一直催。你是新來的店長，每一關找出是誰拖住大家，再決定錢花在哪。', 'big'),
-      p('一共六桌。每桌先看它爛，再把它修好。'), p('（這間店的運作方式，跟你電腦裡某個東西一模一樣。）', 'tiny'),
-      btn(next && next.id > 1 ? `從第 ${next.id} 桌繼續` : '開店', () => openLevel(next ? next.id : 1)), btn('直接去自由廚房', openFree, 'ghost'));
+      p('一共六桌。每桌先看它爛，再把它修好。打烊後還有五攤宵夜。'), p('（這間店的運作方式，跟你電腦裡某個東西一模一樣。）', 'tiny'),
+      btn(next && next.id > 1 ? `從第 ${next.id} 桌繼續` : '開店', () => openLevel(next ? next.id : 1)), btn('去宵夜攤：一個人顧全部', () => openStall(7), 'ghost'), btn('直接去自由廚房', openFree, 'ghost'));
   }
 
   // ---------- 控制列 ----------
   const SPD = ['慢', '普通', '快'];
-  $('#bPlay').onclick = () => { scene.playing = !scene.playing; $('#bPlay').textContent = scene.playing ? '暫停' : '繼續'; };
-  $('#bStep').onclick = () => { $('#bPlay').textContent = '繼續'; scene.step(); };
-  $('#bSpeed').onclick = () => { scene.speed = (scene.speed + 1) % 3; $('#bSpeed').textContent = '速度：' + SPD[scene.speed]; };
-  $('#bSkip').onclick = () => scene.skip();
+  $('#bPlay').onclick = () => { now().playing = !now().playing; $('#bPlay').textContent = now().playing ? '暫停' : '繼續'; };
+  $('#bStep').onclick = () => { $('#bPlay').textContent = '繼續'; now().step(); };
+  $('#bSpeed').onclick = () => { stall.scene.speed = scene.speed = (scene.speed + 1) % 3; $('#bSpeed').textContent = '速度：' + SPD[scene.speed]; };
+  $('#bSkip').onclick = () => now().skip();
   $('#mute').onclick = () => { const on = snd.toggle(); $('#mute').textContent = '聲音：' + (on ? '開' : '關'); $('#mute').setAttribute('aria-pressed', String(on)); };
 
-  window.__kitchen = { g, scene, F };
+  const now = () => (g.lv === 'stall' ? stall.scene : scene);
+  const stall = window.KitchenStall({ h, p, btn, show, head, boss, snd, saved, save, look, talk, setBar, tabs, sheet, home, openStall });
+  function openStall(id) { g.lv = 'stall'; scene.idle(); stall.open(id); tabs(); }
+
+  window.__kitchen = { g, scene, F, stall };
   home();
 })();

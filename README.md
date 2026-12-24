@@ -2,6 +2,10 @@
 
 一間其實是處理器的台式熱炒店。單子一直來，客人一直催，你是新來的店長：先看廚房爛在哪，再決定錢花在哪。六關各講一個計算機組織的概念，最後有一間自由廚房，可以打開各種升級，讓同一批客人再來一次，比誰快。
 
+打烊後還有第二章「一人宵夜攤」：只剩火哥一個人，要顧電話、四桌客人和一把鍋子，五關講嵌入式和作業系統。
+
+玩：https://samklin33.github.io/cpu-kitchen/
+
 ## 怎麼開
 
 直接用瀏覽器打開 `index.html`。沒有建置步驟，也不用裝東西。唯一的外連是 Google Fonts，連不到會改用系統字型。
@@ -9,7 +13,7 @@
 跑測試（Node 18 以上）：
 
 ```bash
-node --test test/sim.test.js test/levels.test.js
+node --test test/*.test.js
 ```
 
 ## 對照表
@@ -30,8 +34,22 @@ node --test test/sim.test.js test/levels.test.js
 | 出菜台 | reorder buffer |
 | 開第二條線 | 2-wide superscalar（不是多核心） |
 
+### 一人宵夜攤
+
+| 宵夜攤 | 嵌入式／作業系統 |
+|---|---|
+| 火哥 | 一顆 MCU（單核心） |
+| 每隔幾拍回頭看電話 | 輪詢 polling |
+| 鈴響才放下鍋子 | 中斷 interrupt，進出各 1 拍 |
+| 每桌做幾拍就換人、洗鍋 | round-robin、時間片、context switch |
+| 里長等鍋，大叔一直插隊 | priority inversion |
+| 借牌子 | priority inheritance |
+| 炒麵等鏟、炒米粉等鍋 | deadlock，解法是固定 lock 順序 |
+| 老闆娘多久沒聽到就打電話 | watchdog timer |
+
 ## 程式怎麼分
 
+- `js/stall-sim.js`：宵夜攤的五個小模擬和關卡文字；`js/stall.js` 只負責播放。
 - `js/sim.js`：逐拍模擬器，不碰畫面。暫存器和記憶體的值是真的在算，猜錯的單也真的被抓進來再倒掉。
 - `js/levels.js`：菜單、關卡、目標拍數。
 - `js/art.js`、`js/scene.js`：把每一拍的狀態演出來，不決定任何時間。
@@ -48,4 +66,5 @@ node --test test/sim.test.js test/levels.test.js
 - 亂序核心每拍只能發出一個記憶體操作，最多 4 個 load 同時在路上；load 要等前面的 store 都知道位址才走。結果匯流排沒有塞車，也沒有例外和中斷。
 - 第一關「一個人包好幾站」是用來講工作切得平不平均，不是真的重新設計一顆 3 級管線的 CPU。
 - 30 拍的市場比真實的 DRAM 近很多，不然你會等到睡著。這裡只算拍數，沒有模擬時脈會不會因此變慢。
+- 宵夜攤只有單核心，沒有 DMA、巢狀中斷和優先權上限（priority ceiling）。電話那關的「漏一通罰 20 拍」是自己訂的。測試另外用 1000 組隨機來電檢查「中斷比輪詢快」。
 - 每一拍「被誰拖住」只歸給一個主要原因，是粗略的分類。

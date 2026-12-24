@@ -38,6 +38,13 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 18px; ma
 .stage { min-width: 0; position: sticky; top: 12px; }
 .view { border: 3px solid var(--ink); border-radius: 6px 6px 0 0; overflow: hidden; background: #26312f; }
 canvas { display: block; width: 100%; }
+canvas[hidden] { display: none; }
+/* 第二章是晚上 */
+body.night { --mint: #2a3468; background: linear-gradient(#35407a 1px, transparent 1px) 0 0 / 30px 30px, linear-gradient(90deg, #35407a 1px, transparent 1px) 0 0 / 30px 30px, #2a3468; }
+.night .sign { background: #161c44; }
+.night .bar button { box-shadow: 0 0 0 1px #fffdf3; }
+.plate.moon { background: #2a3468; color: #ffe9a8; }
+.night .plate.moon { background: var(--red); color: #fff; }
 .say { background: var(--ink); color: #fff3b0; padding: 8px 14px; min-height: 42px; line-height: 26px; }
 .bar { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .bar button { flex: 1 1 auto; min-height: 44px; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper); padding: 0 10px; font-size: 15px; white-space: nowrap; }
@@ -146,7 +153,7 @@ h2:focus { outline: none; }
   .sign { padding: 7px 8px 13px; gap: 6px 8px; justify-content: space-between; }
   h1 { font-size: 24px; padding: 5px 10px 6px; }
   #tabs { order: 3; flex: 1 0 100%; gap: 4px; flex-wrap: nowrap; }
-  .plate { min-width: 0; flex: 1; padding: 2px; } .plate.free { flex: 2.1; padding: 2px; } .plate.free b { font-size: 16px; }
+  .plate { min-width: 0; flex: 1; padding: 2px; } .plate.free { flex: 2.1; padding: 2px; } .plate.free b { font-size: 15px; }
   .mute { height: 40px; }
   .bar button { padding: 0 6px; font-size: 14px; }
   .sheet { padding: 14px 13px 16px; }
