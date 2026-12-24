@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>CPU 熱炒店</title>
+<meta name="claude:search" content="CPU 熱炒店是一個繁體中文的網頁小遊戲，把處理器變成一間手忙腳亂的台式熱炒店。玩家闖六關，親手修好管線、資料轉送、指令排程、快取、分支預測與亂序執行的問題。闖關之外還有自由廚房，可以切換各種升級，重播同一批訂單比誰比較快。A Taiwanese stir-fry restaurant game that teaches computer architecture (pipeline, cache, branch prediction, out-of-order) with a real cycle-level simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=WDXL+Lubrifont+TC&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="sign">
+  <h1><span>CPU</span>熱炒店</h1>
+  <nav id="tabs" aria-label="選桌號"></nav>
+  <button id="mute" class="mute" type="button" aria-pressed="false">聲音：關</button>
+</header>
+<main>
+  <section class="stage" aria-label="廚房">
+    <div class="view"><canvas id="cv" role="img" aria-label="熱炒店廚房動畫：師傅、鍋子、客人"></canvas></div>
+    <p id="say" class="say">歡迎光臨，內用裡面坐！</p>
+    <div class="bar" id="bar">
+      <button type="button" id="bPlay">暫停</button>
+      <button type="button" id="bStep">走一拍</button>
+      <button type="button" id="bSpeed">速度：普通</button>
+      <button type="button" id="bSkip">直接看結果</button>
+    </div>
+  </section>
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+</main>
+<noscript>這間店要開 JavaScript 才有瓦斯。</noscript>
+<script src="js/sim.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/art.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
