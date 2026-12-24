@@ -62,7 +62,7 @@
       for (let i = 0; i < cnt; i++) this.station(i, sp[i] * W, floor, s, tw, f, t);
       // 火哥
       const row = f.row >= 0 ? f.row : null, goal = row != null ? sp[row] * W : this.x == null ? sp[0] * W : this.x;
-      const nx = Math.max(16 * s, goal - (L.id === 7 && row > 0 ? 40 : L.id === 8 ? 38 : 52) * s);
+      const nx = row == null && this.x != null ? this.x : Math.max(16 * s, goal - (L.id === 7 && row > 0 ? 40 : L.id === 8 ? 38 : 52) * s);
       if (this.x == null) this.x = nx; const d = nx - this.x; this.x += d * Math.min(1, dt / 70); const moving = Math.abs(d) > 5 && !this.mq.matches;
       const hang = f.kind === 'hang', stuck = f.kind === 'stuck';
       A.person(c, this.x, floor + (ph ? 6 : 10), { who: 'fire', s: s * 0.98, walk: moving ? (t / 260) % 1 : null, dir: d < -5 ? -1 : 1, arms: f.kind === 'work' && !moving ? 'cook' : stuck ? 'up' : null, mood: stuck ? 0.75 : 0, t: hang ? 0 : t });
